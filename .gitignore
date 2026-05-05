@@ -1,0 +1,15 @@
+# Python
+env/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Odoo
+*.log
+*.conf
+
+# OS
+.DS_Store
+.idea/
+.vscode/
