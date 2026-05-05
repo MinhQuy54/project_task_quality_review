@@ -1,39 +1,53 @@
-# Project Task Quality Review Module
+# Project Task Quality Review
 
-This Odoo 19 module implements a quality review workflow for project tasks.
+This Odoo 19 module implements a custom Task Quality Review workflow to ensure rigorous quality control within project management.
 
-## Features
-- **Project Quality Inspector**: Assign a specific user as a Quality Inspector for each project.
-- **Auto-assignment**: Tasks moving to the 'Ready for Review' stage are automatically assigned to the Project's Quality Inspector.
-- **Review Verification**: Tasks cannot be moved to the 'Done' stage unless the Quality Inspector has marked the review as passed.
-- **Audit Trail**: Records the date and time when the quality review was passed.
+## 1. Business Context
+In many professional environments, projects require a mandatory Quality Assurance (QA) step before tasks are officially completed. This module enables each project to have a designated **Quality Inspector** who is responsible for reviewing tasks when they reach the designated review stage.
 
-## Installation Instructions
+## 2. Model Extensions
+The module extends core Odoo models to support the quality workflow:
+- **Project (`project.project`)**: Added `quality_inspector_id` (Many2one to `res.users`).
+- **Task (`project.task`)**: 
+    - `is_done`: Boolean field indicating if the quality review has passed.
+    - `quality_inspected_date`: Datetime field recording the audit timestamp of the review.
 
-### Using Docker (Recommended)
-1. Ensure you have Docker and Docker Compose installed.
-2. Clone this repository into your Odoo addons directory or use the provided `docker-compose.yml`.
-3. Place the `project_task_quality_review` folder inside the `addons` directory.
-4. Run:
+## 3. Workflow Implementation
+The task lifecycle follows a standard progression: **To-do → In Progress → Ready for Review → Done**.
+
+- **Automated Assignment**: When a task is moved to the **'Ready for Review'** stage, the Project's Quality Inspector is automatically added to the task's assignees (`user_ids`).
+- **Quality Approval**: The Inspector reviews the task and clicks the **"Mark Review Passed"** button. This action:
+    - Sets `is_done` to `True`.
+    - Automatically records the current timestamp in `quality_inspected_date`.
+- **Integrity Validation**: The module enforces a server-side `ValidationError` that prevents any task from being moved to the **'Done'** stage unless the quality review has been passed (`is_done == True`).
+
+## 4. Deployment & Installation
+
+### Repository
+- **Name**: `project_task_quality_review`
+- **Odoo Version**: 19.0
+
+### Installation Instructions
+
+#### Using Docker (Recommended)
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/minhquy54/project_task_quality_review.git
+   cd project_task_quality_review
+   ```
+2. Start the services:
    ```bash
    docker compose up -d
    ```
-5. Log in to Odoo, activate **Developer Mode**.
-6. Go to **Apps** -> **Update Apps List**.
-7. Search for `Project Task Quality Review` and click **Install**.
+3. Access Odoo at `http://localhost:8069`.
+4. Activate **Developer Mode** in Settings.
+5. Go to **Apps** > **Update Apps List**.
+6. Search for `Project Task Quality Review` and click **Install**.
 
-### Manual Installation
-1. Copy the `project_task_quality_review` folder to your Odoo `addons` path.
-2. Restart the Odoo server.
-3. Update the Apps list and install the module.
+#### Manual Installation
+1. Copy the `addons/project_task_quality_review` folder into your Odoo addons path.
+2. Restart your Odoo server.
+3. Update the Apps list and install the module from the Apps menu.
 
-## Workflow Guide
-1. **Setup Project**: In the Project settings, select a **Quality Inspector**.
-2. **Setup Stages**: Ensure your project has stages named exactly **Ready for Review** and **Done**.
-3. **Execution**:
-   - Move a task to **Ready for Review**. The Inspector will be added to the task's assignees.
-   - The Inspector clicks the **Mark Review Passed** button on the task.
-   - Only after this button is clicked can the task be moved to the **Done** stage.
-
-## Repository
-URL: `https://github.com/<your-github-username>/project_task_quality_review`
+---
+*Developed as part of the Basic Module Development challenge.*
